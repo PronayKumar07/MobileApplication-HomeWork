@@ -1,0 +1,182 @@
+Application ID
+822668
+Access Key
+Ouo8JnZyBbEse33LI8cqNSHJqBYc2BVzyjWYiOQwpl4
+Secret key
+gtZHSsRZbvo93QkB9vJ6vKaAVNoVKTmBSVvXv7qdSx0
+
+
+
+
+
+
+
+
+
+
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+void main() {
+  runApp(const MyApp());
+}
+
+// Replace with your Unsplash API Access Key
+const String unsplashAccessKey = 'Ouo8JnZyBbEse33LI8cqNSHJqBYc2BVzyjWYiOQwpl4';
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Unsplash Photo Demo',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(primarySwatch: Colors.indigo),
+      home: const UnsplashHomePage(),
+    );
+  }
+}
+
+class UnsplashHomePage extends StatefulWidget {
+  const UnsplashHomePage({super.key});
+
+  @override
+  State<UnsplashHomePage> createState() => _UnsplashHomePageState();
+}
+
+class _UnsplashHomePageState extends State<UnsplashHomePage> {
+  List photos = [];
+  bool loading = false;
+  final TextEditingController searchController = TextEditingController();
+
+  // Fetch a single photo by ID
+  Future<void> getPhotoById(String id) async {
+    final url = Uri.parse(
+      'https://api.unsplash.com/photos/$id?client_id=$unsplashAccessKey',
+    );
+    final response = await http.get(url);
+    if (response.statusCode == 200) {
+      final photo = json.decode(response.body);
+      setState(() {
+        photos = [photo];
+      });
+    }
+  }
+
+  // Search for photos
+  Future<void> searchPhotos(String query) async {
+    setState(() => loading = true);
+    final url = Uri.parse(
+      'https://api.unsplash.com/search/photos?page=1&query=$query&client_id=$unsplashAccessKey',
+    );
+    final response = await http.get(url);
+    if (response.statusCode == 200) {
+      final result = json.decode(response.body);
+      setState(() {
+        photos = result['results'];
+        loading = false;
+      });
+    }
+  }
+
+  // List new photos
+  Future<void> listNewPhotos() async {
+    setState(() => loading = true);
+    final url = Uri.parse(
+      'https://api.unsplash.com/photos?page=1&per_page=10&client_id=$unsplashAccessKey',
+    );
+    final response = await http.get(url);
+    if (response.statusCode == 200) {
+      setState(() {
+        photos = json.decode(response.body);
+        loading = false;
+      });
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    listNewPhotos(); // Load new photos initially
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Unsplash Photo Browser'),
+        actions: [
+          IconButton(icon: const Icon(Icons.refresh), onPressed: listNewPhotos),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextField(
+              controller: searchController,
+              decoration: InputDecoration(
+                hintText: 'Search photos (e.g., explore)',
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.search),
+                  onPressed: () => searchPhotos(searchController.text),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: loading
+                ? const Center(child: CircularProgressIndicator())
+                : photos.isEmpty
+                ? const Center(child: Text('No photos found'))
+                : GridView.builder(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                        ),
+                    padding: const EdgeInsets.all(8),
+                    itemCount: photos.length,
+                    itemBuilder: (context, index) {
+                      final photo = photos[index];
+                      final imageUrl = photo['urls']?['small'] ?? '';
+                      final author = photo['user']?['name'] ?? 'Unknown';
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: GridTile(
+                          footer: Container(
+                            color: Colors.black54,
+                            padding: const EdgeInsets.all(4),
+                            child: Text(
+                              author,
+                              style: const TextStyle(color: Colors.white),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          child: Image.network(
+                            imageUrl,
+                            fit: BoxFit.cover,
+                            loadingBuilder: (context, child, progress) {
+                              if (progress == null) return child;
+                              return const Center(
+                                child: CircularProgressIndicator(),
+                              );
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+

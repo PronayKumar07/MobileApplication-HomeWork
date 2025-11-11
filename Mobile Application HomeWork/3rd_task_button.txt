@@ -1,0 +1,198 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(debugShowCheckedModeBanner: false, home: FriendsPage());
+  }
+}
+
+class FriendsPage extends StatefulWidget {
+  @override
+  _FriendsPageState createState() => _FriendsPageState();
+}
+
+class _FriendsPageState extends State<FriendsPage> {
+  final List<Map<String, String>> friends = [
+    {'name': 'Ebid Smith'},
+    {'name': 'Uron Peterson'},
+    {'name': 'Brothers Together'},
+    {'name': 'Bliz Stack'},
+    {'name': 'Brad David'},
+    {'name': 'Charles Smith'},
+    {'name': 'Chuck Stack'},
+  ];
+
+  int selectedTab = 0;
+  int selectedBottom = 2; // default selected is "Friends"
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.grey[50],
+
+      // 🟧 App Bar
+      appBar: AppBar(
+        elevation: 2,
+        backgroundColor: Colors.orange,
+        title: Text('Friends', style: TextStyle(fontWeight: FontWeight.bold)),
+        centerTitle: true,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios, color: Colors.white),
+          onPressed: () {},
+        ),
+        actions: [
+          Icon(Icons.group_add, color: Colors.white),
+          SizedBox(width: 10),
+        ],
+      ),
+
+      // 🧡 Body
+      body: Column(
+        children: [
+          // Tabs Section
+          Container(
+            color: Colors.orange,
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                tabButton("My Friends", 0),
+                tabButton("Friend Request", 1),
+                tabButton("Messages", 2),
+              ],
+            ),
+          ),
+
+          // Search Bar
+          Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: TextField(
+              decoration: InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                hintText: "Search friend",
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding: EdgeInsets.symmetric(vertical: 5),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(25),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+
+          // Friend List
+          Expanded(
+            child: ListView.builder(
+              itemCount: friends.length,
+              itemBuilder: (context, index) {
+                final name = friends[index]['name']!;
+                final firstLetter = name.isNotEmpty
+                    ? name[0].toUpperCase()
+                    : '?';
+
+                return Card(
+                  margin: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: Colors.orange[100],
+                      child: Text(
+                        firstLetter,
+                        style: TextStyle(
+                          color: Colors.orange,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    title: Text(name),
+                    trailing: TextButton(
+                      style: TextButton.styleFrom(
+                        backgroundColor: Colors.orange,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      ),
+                      onPressed: () {},
+                      child: Text("Message"),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+
+      // 🧭 Bottom Navigation Bar
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: 5,
+              offset: Offset(0, -2),
+            ),
+          ],
+        ),
+        child: BottomNavigationBar(
+          currentIndex: selectedBottom,
+          onTap: (index) {
+            setState(() {
+              selectedBottom = index;
+            });
+          },
+          selectedItemColor: Colors.orange,
+          unselectedItemColor: Colors.grey,
+          type: BottomNavigationBarType.fixed,
+          items: [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.favorite),
+              label: 'Favorite',
+            ),
+            BottomNavigationBarItem(icon: Icon(Icons.photo), label: 'Photos'),
+            BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Friends'),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.person_add),
+              label: 'Add New',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget tabButton(String label, int index) {
+    bool isSelected = selectedTab == index;
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedTab = index;
+        });
+      },
+      child: Column(
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: isSelected ? Colors.white : Colors.white70,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              fontSize: 15,
+            ),
+          ),
+          SizedBox(height: 4),
+          if (isSelected) Container(height: 3, width: 40, color: Colors.white),
+        ],
+      ),
+    );
+  }
+}

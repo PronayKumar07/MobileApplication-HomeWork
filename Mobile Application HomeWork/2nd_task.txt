@@ -1,0 +1,346 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Add Amulette',
+      theme: ThemeData(
+        primarySwatch: Colors.orange,
+        scaffoldBackgroundColor: Colors.white,
+      ),
+      home: const AddAmulettePage(),
+    );
+  }
+}
+
+class AddAmulettePage extends StatelessWidget {
+  const AddAmulettePage({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.orange,
+        elevation: 0,
+        title: const Text(
+          'Add Amulette',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        centerTitle: true,
+        leading: Container(
+          margin: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.3),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: const Icon(Icons.wallet, color: Colors.white),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: CircleAvatar(
+              backgroundColor: Colors.white,
+              child: Icon(Icons.person, color: Colors.orange[700]),
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 20),
+                    // Bluetooth connection illustration
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildPhoneIcon(),
+                        const SizedBox(width: 20),
+                        _buildBluetoothIcon(),
+                        const SizedBox(width: 20),
+                        _buildAmuletteIcon(),
+                      ],
+                    ),
+                    const SizedBox(height: 40),
+                    // Title
+                    const Text(
+                      'ADD AMULETTE',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Subtitle
+                    const Text(
+                      'Add an Amulette Device now to Display\nImages onto the Amulette',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    // Instructions
+                    _buildInstruction('Turn on Bluetooth of your phone'),
+                    const SizedBox(height: 12),
+                    _buildInstruction('Place your Amulette  on a charging device'),
+                    const SizedBox(height: 12),
+                    _buildInstruction('Place your Phone  very close the Amulette'),
+                    const SizedBox(height: 40),
+                    // Buttons
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () {},
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              side: const BorderSide(color: Colors.grey),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                            ),
+                            child: const Text(
+                              'Not now',
+                              style: TextStyle(
+                                color: Colors.grey,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {},
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.orange,
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              elevation: 0,
+                            ),
+                            child: const Text(
+                              'Continue',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // Bottom Navigation Bar
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.2),
+                  blurRadius: 10,
+                  offset: const Offset(0, -2),
+                ),
+              ],
+            ),
+            child: BottomNavigationBar(
+              type: BottomNavigationBarType.fixed,
+              selectedItemColor: Colors.orange,
+              unselectedItemColor: Colors.grey,
+              currentIndex: 2,
+              elevation: 0,
+              items: const [
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.favorite_border),
+                  label: 'Favorites',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.photo_library_outlined),
+                  label: 'Photos',
+                ),
+                BottomNavigationBarItem(
+                  icon: CircleAvatar(
+                    backgroundColor: Colors.orange,
+                    child: Icon(Icons.wallet, color: Colors.white, size: 20),
+                  ),
+                  label: '',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.people_outline),
+                  label: 'Friends',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.add_circle_outline),
+                  label: 'Add New',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPhoneIcon() {
+    return Container(
+      width: 70,
+      height: 100,
+      decoration: BoxDecoration(
+        color: Colors.grey[800],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey[600]!, width: 3),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.orange,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(Icons.wallet, color: Colors.white, size: 20),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBluetoothIcon() {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Container(
+          width: 50,
+          height: 50,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.orange[50],
+            border: Border.all(color: Colors.orange, width: 2),
+          ),
+        ),
+        const Icon(Icons.bluetooth, color: Colors.orange, size: 28),
+        Positioned(
+          top: 0,
+          left: -20,
+          child: CustomPaint(
+            size: const Size(40, 30),
+            painter: ArcPainter(Colors.orange),
+          ),
+        ),
+        Positioned(
+          top: 0,
+          right: -20,
+          child: CustomPaint(
+            size: const Size(40, 30),
+            painter: ArcPainter(Colors.orange, reverse: true),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAmuletteIcon() {
+    return Container(
+      width: 70,
+      height: 100,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Colors.blue[300]!, Colors.blue[400]!],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: const Icon(Icons.credit_card, color: Colors.white, size: 32),
+    );
+  }
+
+  Widget _buildInstruction(String text) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(top: 4),
+          child: Icon(Icons.circle, size: 6, color: Colors.grey),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontSize: 14,
+              color: Colors.grey,
+              height: 1.5,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class ArcPainter extends CustomPainter {
+  final Color color;
+  final bool reverse;
+
+  ArcPainter(this.color, {this.reverse = false});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
+    final path = Path();
+    if (reverse) {
+      path.moveTo(0, size.height);
+      path.quadraticBezierTo(
+        size.width / 2,
+        -5,
+        size.width,
+        size.height,
+      );
+    } else {
+      path.moveTo(size.width, size.height);
+      path.quadraticBezierTo(
+        size.width / 2,
+        -5,
+        0,
+        size.height,
+      );
+    }
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}

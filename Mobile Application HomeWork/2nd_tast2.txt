@@ -1,0 +1,167 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(debugShowCheckedModeBanner: false, home: PhotosPage());
+  }
+}
+
+class PhotosPage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.orange,
+        elevation: 3,
+        shadowColor: Colors.orangeAccent,
+        title: Text(
+          'Photos',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+        centerTitle: true,
+        leading: Padding(
+          padding: EdgeInsets.all(8),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white30,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(Icons.wallet, color: Colors.white),
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: EdgeInsets.all(8),
+            child: CircleAvatar(
+              backgroundColor: Colors.white,
+              child: Icon(Icons.person, color: Colors.orange),
+            ),
+          ),
+        ],
+      ),
+
+      // ---------------- Body ----------------
+      body: Column(
+        children: [
+          SizedBox(height: 30),
+          Text(
+            'ADD PHOTOS',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.2,
+            ),
+          ),
+          SizedBox(height: 30),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 40),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: const [
+                    PhotoOption(
+                      icon: Icons.camera_alt,
+                      label: 'Mobile\nCamera',
+                    ),
+                    PhotoOption(
+                      icon: Icons.photo_library,
+                      label: 'Phone\nGallery',
+                    ),
+                  ],
+                ),
+                SizedBox(height: 30),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: const [
+                    PhotoOption(
+                      icon: Icons.image_outlined,
+                      label: 'Amulette Photos\nLibrary',
+                    ),
+                    PhotoOption(
+                      icon: Icons.auto_awesome,
+                      label: 'Generate AI\nImage',
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+
+      // ---------------- Bottom Navigation ----------------
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: Colors.orange,
+        unselectedItemColor: Colors.grey,
+        currentIndex: 1,
+        items: [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.favorite_border),
+            label: 'Favorite',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.photo_library),
+            label: 'Photos',
+          ),
+          BottomNavigationBarItem(
+            icon: Container(
+              padding: EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.orange,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.wallet, color: Colors.white, size: 20),
+            ),
+            label: '',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.people_outline),
+            label: 'Friends',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.add_circle_outline),
+            label: 'Add New',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class PhotoOption extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const PhotoOption({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          width: 80,
+          height: 80,
+          decoration: BoxDecoration(
+            color: Colors.orange.shade50,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, color: Colors.orange, size: 30),
+        ),
+        SizedBox(height: 10),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 12, color: Colors.grey[700], height: 1.3),
+        ),
+      ],
+    );
+  }
+}

@@ -1,0 +1,513 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+        useMaterial3: true,
+      ),
+      home: const ProfilePage(),
+    );
+  }
+}
+
+class ProfilePage extends StatefulWidget {
+  const ProfilePage({Key? key}) : super(key: key);
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  // Controllers for text fields
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController rollController = TextEditingController();
+  final TextEditingController regController = TextEditingController();
+  final TextEditingController deptController = TextEditingController();
+  final TextEditingController batchController = TextEditingController();
+  final TextEditingController dobController = TextEditingController();
+  final TextEditingController districtController = TextEditingController();
+  final TextEditingController phoneController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  
+  String selectedGender = 'Male';
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfileData();
+  }
+
+  // Load data from SharedPreferences
+  Future<void> _loadProfileData() async {
+    final prefs = await SharedPreferences.getInstance();
+    
+    setState(() {
+      nameController.text = prefs.getString('fullName') ?? '';
+      rollController.text = prefs.getString('classRoll') ?? '';
+      regController.text = prefs.getString('regNo') ?? '';
+      deptController.text = prefs.getString('dept') ?? '';
+      batchController.text = prefs.getString('batch') ?? '';
+      dobController.text = prefs.getString('dob') ?? '';
+      districtController.text = prefs.getString('district') ?? '';
+      phoneController.text = prefs.getString('phone') ?? '';
+      emailController.text = prefs.getString('email') ?? '';
+      selectedGender = prefs.getString('gender') ?? 'Male';
+      isLoading = false;
+    });
+  }
+
+  // Save data to SharedPreferences
+  Future<void> _saveProfileData() async {
+    final prefs = await SharedPreferences.getInstance();
+    
+    await prefs.setString('fullName', nameController.text);
+    await prefs.setString('classRoll', rollController.text);
+    await prefs.setString('regNo', regController.text);
+    await prefs.setString('dept', deptController.text);
+    await prefs.setString('batch', batchController.text);
+    await prefs.setString('dob', dobController.text);
+    await prefs.setString('district', districtController.text);
+    await prefs.setString('phone', phoneController.text);
+    await prefs.setString('email', emailController.text);
+    await prefs.setString('gender', selectedGender);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Profile saved successfully!'),
+        backgroundColor: Colors.green,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+  }
+
+  // Date picker
+  Future<void> _selectDate() async {
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(1990),
+      lastDate: DateTime.now(),
+    );
+    
+    if (picked != null) {
+      setState(() {
+        dobController.text = "${picked.day}/${picked.month}/${picked.year}";
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    return Scaffold(
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            // Cover Image with Profile Picture
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // Cover Image
+                Container(
+                  height: 250,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.blue[700]!,
+                        Colors.blue[400]!,
+                        Colors.purple[300]!,
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                  ),
+                  child: Stack(
+                    children: [
+                      // Decorative circles
+                      Positioned(
+                        top: 30,
+                        right: 50,
+                        child: Container(
+                          width: 100,
+                          height: 100,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withOpacity(0.1),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: 50,
+                        left: 30,
+                        child: Container(
+                          width: 60,
+                          height: 60,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withOpacity(0.1),
+                          ),
+                        ),
+                      ),
+                      // Edit cover button
+                      Positioned(
+                        top: 40,
+                        right: 15,
+                        child: IconButton(
+                          onPressed: () {},
+                          icon: const Icon(Icons.camera_alt),
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.white.withOpacity(0.3),
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Profile Picture
+                Positioned(
+                  bottom: -50,
+                  left: MediaQuery.of(context).size.width / 2 - 60,
+                  child: Stack(
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 5),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 10,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        child: CircleAvatar(
+                          radius: 60,
+                          backgroundColor: Colors.grey[300],
+                          child: Icon(
+                            Icons.person,
+                            size: 60,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: 5,
+                        right: 5,
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: Colors.blue[700],
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                          ),
+                          child: const Icon(
+                            Icons.camera_alt,
+                            size: 18,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 70),
+            
+            // Profile Information
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  // Full Name
+                  _buildTextField(
+                    controller: nameController,
+                    label: 'Full Name',
+                    icon: Icons.person_outline,
+                  ),
+                  const SizedBox(height: 15),
+                  
+                  // Class Roll and Registration in a row
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildTextField(
+                          controller: rollController,
+                          label: 'Class Roll',
+                          icon: Icons.format_list_numbered,
+                        ),
+                      ),
+                      const SizedBox(width: 15),
+                      Expanded(
+                        child: _buildTextField(
+                          controller: regController,
+                          label: 'Registration',
+                          icon: Icons.badge_outlined,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 15),
+                  
+                  // Department and Batch in a row
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildTextField(
+                          controller: deptController,
+                          label: 'Department',
+                          icon: Icons.school_outlined,
+                        ),
+                      ),
+                      const SizedBox(width: 15),
+                      Expanded(
+                        child: _buildTextField(
+                          controller: batchController,
+                          label: 'Batch',
+                          icon: Icons.group_outlined,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 15),
+                  
+                  // Date of Birth
+                  _buildTextField(
+                    controller: dobController,
+                    label: 'Date of Birth',
+                    icon: Icons.cake_outlined,
+                    readOnly: true,
+                    onTap: _selectDate,
+                  ),
+                  const SizedBox(height: 15),
+                  
+                  // Home District
+                  _buildTextField(
+                    controller: districtController,
+                    label: 'Home District',
+                    icon: Icons.location_on_outlined,
+                  ),
+                  const SizedBox(height: 15),
+                  
+                  // Phone Number
+                  _buildTextField(
+                    controller: phoneController,
+                    label: 'Phone Number',
+                    icon: Icons.phone_outlined,
+                    keyboardType: TextInputType.phone,
+                  ),
+                  const SizedBox(height: 15),
+                  
+                  // Email
+                  _buildTextField(
+                    controller: emailController,
+                    label: 'Email Address',
+                    icon: Icons.email_outlined,
+                    keyboardType: TextInputType.emailAddress,
+                  ),
+                  const SizedBox(height: 15),
+                  
+                  // Gender Selection
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(15),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.05),
+                          blurRadius: 10,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.wc_outlined, color: Colors.blue[700], size: 22),
+                            const SizedBox(width: 10),
+                            Text(
+                              'Gender',
+                              style: TextStyle(
+                                color: Colors.grey[700],
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: RadioListTile<String>(
+                                title: const Text('Male'),
+                                value: 'Male',
+                                groupValue: selectedGender,
+                                activeColor: Colors.blue[700],
+                                contentPadding: EdgeInsets.zero,
+                                onChanged: (value) {
+                                  setState(() {
+                                    selectedGender = value!;
+                                  });
+                                },
+                              ),
+                            ),
+                            Expanded(
+                              child: RadioListTile<String>(
+                                title: const Text('Female'),
+                                value: 'Female',
+                                groupValue: selectedGender,
+                                activeColor: Colors.blue[700],
+                                contentPadding: EdgeInsets.zero,
+                                onChanged: (value) {
+                                  setState(() {
+                                    selectedGender = value!;
+                                  });
+                                },
+                              ),
+                            ),
+                            Expanded(
+                              child: RadioListTile<String>(
+                                title: const Text('Other'),
+                                value: 'Other',
+                                groupValue: selectedGender,
+                                activeColor: Colors.blue[700],
+                                contentPadding: EdgeInsets.zero,
+                                onChanged: (value) {
+                                  setState(() {
+                                    selectedGender = value!;
+                                  });
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 30),
+                  
+                  // Save Button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 55,
+                    child: ElevatedButton(
+                      onPressed: _saveProfileData,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue[700],
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        elevation: 3,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: const [
+                          Icon(Icons.save_outlined, size: 24),
+                          SizedBox(width: 10),
+                          Text(
+                            'Save Profile',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+    TextInputType keyboardType = TextInputType.text,
+    bool readOnly = false,
+    VoidCallback? onTap,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: TextField(
+        controller: controller,
+        keyboardType: keyboardType,
+        readOnly: readOnly,
+        onTap: onTap,
+        style: const TextStyle(fontSize: 16),
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: TextStyle(color: Colors.grey[600]),
+          prefixIcon: Icon(icon, color: Colors.blue[700], size: 22),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(15),
+            borderSide: BorderSide.none,
+          ),
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    rollController.dispose();
+    regController.dispose();
+    deptController.dispose();
+    batchController.dispose();
+    dobController.dispose();
+    districtController.dispose();
+    phoneController.dispose();
+    emailController.dispose();
+    super.dispose();
+  }
+}
+
+
+
+shared_preferences: ^2.2.2
